@@ -64,9 +64,12 @@ button{background:#f2607d;box-shadow:0 5px 0 #c9435f}
 #wish{color:#d9415f}
 section{padding:24px 18px}
 footer{padding:20px}
+#welcome{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#ffe9d6,#ffd3dc 55%,#e9dcff)}
+#welcome[hidden]{display:none}
 </style>
 </head>
 <body>
+<div id="welcome" hidden><h2>Merry Christmas 🎄</h2><button id="open">🎁 Open my gift</button></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <section id="home" data-say="Welcome! Tap my picture.">
@@ -179,8 +182,18 @@ $('music').onclick = () => playing ? stop() : start();
 // Browsers only allow sound after a tap, so start on the first one
 addEventListener('click', e => { if(!playing && e.target.id !== 'music') start(); }, {once:true});
 // Pause when the visitor leaves the page
-document.addEventListener('visibilitychange', () => { if(document.hidden && playing) stop(); });
+// Pause when the visitor leaves the page, continue when they come back
+let resume = false;
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ resume = playing; if(playing) stop(); }
+  else if(resume) start();
+});
 label();
+// Try to play right away. If the browser blocks it, show the welcome screen
+mp3.play()
+  .then(() => { playing = true; label(); })
+  .catch(() => { $('welcome').hidden = false; });
+$('open').onclick = () => { $('welcome').hidden = true; if(!playing) start(); };
 </script>
 </body>
 </html>
